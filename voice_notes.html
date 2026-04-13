@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Notes Player</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at center, #1a0006 0%, #0a0002 60%, #000000 100%);
+    color: #f5e6e8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Title */
+h1 {
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+    color: #ff4d6d;
+    text-shadow: 0 0 10px rgba(255, 0, 60, 0.4);
+}
+
+/* Card */
+.voice-note {
+    background: rgba(60, 0, 20, 0.4);
+    backdrop-filter: blur(12px);
+    border-radius: 18px;
+    padding: 15px;
+    margin: 12px 0;
+    width: 100%;
+    max-width: 420px;
+    border: 1px solid rgba(255, 0, 80, 0.2);
+    box-shadow: 0 0 25px rgba(0,0,0,0.8);
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.voice-note:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 30px rgba(120, 0, 40, 0.6);
+}
+
+/* Header */
+.note-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.note-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #ff99aa;
+}
+
+.note-time {
+    font-size: 12px;
+    color: #caa0a6;
+}
+
+/* Audio */
+audio {
+    width: 100%;
+    margin-top: 10px;
+    filter: invert(1) sepia(0.3) hue-rotate(-20deg) saturate(2);
+}
+
+/* Playing glow */
+.playing {
+    box-shadow: 0 0 35px rgba(255, 0, 70, 0.9),
+                0 0 10px rgba(255, 0, 70, 0.6) inset;
+    border: 1px solid rgba(255, 0, 80, 0.6);
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎧 Voice Notes</h1>
+
+<div class="voice-note">
+    <div class="note-header">
+        <span class="note-title">Note 1</span>
+        <span class="note-time">0:32</span>
+    </div>
+    <audio controls>
+        <source src="voice1.mp4" type="audio/mpeg">
+    </audio>
+</div>
+
+<div class="voice-note">
+    <div class="note-header">
+        <span class="note-title">Note 2</span>
+        <span class="note-time">1:05</span>
+    </div>
+    <audio controls>
+        <source src="note 2.m4a" type="audio/mp4">
+    </audio>
+</div>
+
+<script>
+// highlight currently playing note
+const audios = document.querySelectorAll("audio");
+
+audios.forEach(audio => {
+    audio.addEventListener("play", () => {
+        audios.forEach(a => a.parentElement.classList.remove("playing"));
+        audio.parentElement.classList.add("playing");
+    });
+
+    audio.addEventListener("pause", () => {
+        audio.parentElement.classList.remove("playing");
+    });
+});
+</script>
+
+</body>
+</html>

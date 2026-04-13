@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farewell Login - Maroon Cyberpunk</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+
+body, html {
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #0a0a0a;
+    overflow: hidden;
+}
+
+/* PARTICLES */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+}
+
+/* MAIN UI */
+.container {
+    width: 800px;
+    height: 500px;
+    display: flex;
+    border-radius: 15px;
+    overflow: hidden;
+    background: #0a0a0a;
+    border: 2px solid #800020;
+    box-shadow: 0 0 50px #80002080, 0 0 100px #55001050;
+    z-index: 2;
+}
+
+/* GLITCH */
+.glitch {
+    animation: glitch 0.3s;
+}
+@keyframes glitch {
+    0% { transform: translate(0); }
+    20% { transform: translate(-10px, 5px); }
+    40% { transform: translate(10px, -5px); }
+    60% { transform: translate(-5px, 2px); }
+    80% { transform: translate(5px, -2px); }
+    100% { transform: translate(0); }
+}
+
+/* LOADING SCREEN */
+#loadingScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    color: #ff4d6d;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 30px;
+    letter-spacing: 5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.5s;
+    z-index: 999;
+}
+#loadingScreen.show {
+    opacity: 1;
+    pointer-events: all;
+}
+
+/* LEFT SIDE */
+.left-side {
+    width: 50%;
+    background: linear-gradient(120deg, #80002030, #0a0a0a30);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* IMAGES */
+.left-side img {
+    width: 180px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 15px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    box-shadow: 0 0 30px #800020, 0 0 60px #550010;
+    transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: pulseGlow 2s infinite alternate;
+}
+
+/* STACKED */
+.left-side img:nth-child(1) {
+    transform: translate(-60%, -50%) rotate(-10deg);
+}
+.left-side img:nth-child(2) {
+    transform: translate(-50%, -50%) rotate(0deg);
+}
+.left-side img:nth-child(3) {
+    transform: translate(-40%, -50%) rotate(10deg);
+}
+
+/* HOVER EFFECT */
+.left-side:hover img:nth-child(1) {
+    transform: translate(-130%, -120%) rotate(-15deg) scale(1.05);
+}
+.left-side:hover img:nth-child(2) {
+    transform: translate(-50%, -50%) scale(1.1);
+}
+.left-side:hover img:nth-child(3) {
+    transform: translate(40%, 20%) rotate(15deg) scale(1.05);
+}
+
+/* IMAGE POP */
+.left-side img:hover {
+    transform: scale(1.15) !important;
+    z-index: 10;
+}
+
+/* GLOW */
+@keyframes pulseGlow {
+    0% { box-shadow: 0 0 20px #800020, 0 0 40px #550010; }
+    100% { box-shadow: 0 0 50px #800020, 0 0 100px #550010; }
+}
+
+/* RIGHT SIDE */
+.right-side {
+    width: 50%;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.right-side h2 {
+    margin-bottom: 30px;
+    color: #ff6f91;
+    text-align: center;
+}
+
+.right-side input {
+    padding: 15px;
+    margin-bottom: 20px;
+    border: 2px solid #800020;
+    background: #0a0a0a;
+    color: #ff6f91;
+    outline: none;
+}
+
+.right-side button {
+    padding: 15px;
+    border: 2px solid #800020;
+    background: #0a0a0a;
+    color: #ff6f91;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.right-side button:hover {
+    background: #800020;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="container" id="loginBox">
+    <div class="left-side">
+        <img src="anna1.jpg">
+        <img src="anna2.jpg">
+        <img src="anna3.jpg">
+    </div>
+
+    <div class="right-side">
+        <h2>Farewell Login</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+    </div>
+</div>
+
+<div id="loadingScreen">LOADING...</div>
+
+<script>
+function login() {
+    let user = document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+    let box = document.getElementById("loginBox");
+
+    if (user === "bumblebee" && pass === "buzz_buzz0889") {
+
+        document.getElementById("loadingScreen").classList.add("show");
+
+        setTimeout(() => {
+            window.location.href = "hub.html";
+        }, 2000);
+
+    } else {
+        box.classList.add("glitch");
+
+        setTimeout(() => {
+            box.classList.remove("glitch");
+        }, 300);
+    }
+}
+
+/* PARTICLES */
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+const symbols = ["✦","✧","✩","✪","✫","✬","✭"];
+
+class Particle {
+    constructor(type) {
+        this.x = Math.random() * canvas.width;
+        this.y = type === "up" ? canvas.height : 0;
+        this.size = Math.random() * 20 + 10;
+        this.speed = Math.random() * 1 + 0.5;
+        this.symbol = symbols[Math.floor(Math.random() * symbols.length)];
+        this.type = type;
+        this.color = type === "up"
+            ? "rgba(128,0,32,0.8)"
+            : "rgba(20,20,20,0.9)";
+    }
+
+    update() {
+        this.y += this.type === "up" ? -this.speed : this.speed;
+    }
+
+    draw() {
+        ctx.fillStyle = this.color;
+        ctx.font = this.size + "px Orbitron";
+        ctx.fillText(this.symbol, this.x, this.y);
+    }
+}
+
+function init() {
+    for (let i = 0; i < 50; i++) {
+        particles.push(new Particle("up"));
+        particles.push(new Particle("down"));
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => {
+        p.update();
+        p.draw();
+
+        if (p.y < 0 || p.y > canvas.height) {
+            p.y = p.type === "up" ? canvas.height : 0;
+            p.x = Math.random() * canvas.width;
+        }
+    });
+
+    requestAnimationFrame(animate);
+}
+
+init();
+animate();
+</script>
+
+</body>
+</html>

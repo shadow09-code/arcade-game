@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VOID FLAPPY - PRO</title>
+
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+    font-family: Arial;
+}
+
+canvas { display: block; }
+
+#menu, #gameOver {
+    position: absolute;
+    width: 100%;
+    top: 40%;
+    text-align: center;
+    color: white;
+}
+
+button {
+    padding: 12px 24px;
+    margin: 5px;
+    background: #800020;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+#score, #highScore, #level {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+}
+
+#score { top: 20px; font-size: 30px; }
+#highScore { top: 60px; }
+#level { top: 90px; }
+
+#pulse {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,0,60,0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+<div id="pulse"></div>
+
+<div id="menu">
+    <h1>VOID FLAPPY</h1>
+    <button onclick="startGame()">Start</button>
+</div>
+
+<div id="gameOver" style="display:none;">
+    <h1>YOU FELL</h1>
+    <button onclick="restart()">Restart</button>
+</div>
+
+<div id="score">Score: 0</div>
+<div id="highScore">High Score: 0</div>
+<div id="level">Level: 1</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+const girl = new Image();
+girl.src = "girl.png";
+
+const foodImgs = ["food1.png","food2.png","food3.png","food4.png"].map(src=>{
+    let i = new Image();
+    i.src = src;
+    return i;
+});
+
+let bird, pipes, foods, score, gameState;
+let speed, gap, level;
+let gravity = 0.45;
+let notified = false;
+
+let highScore = 0;
+
+function init(){
+    bird = {x:120, y:300, velocity:0};
+    pipes = [];
+    foods = [];
+    score = 0;
+    level = 1;
+
+    speed = 2.5;
+    gap = 200;
+
+    gameState = "menu";
+    notified = false;
+
+    updateUI();
+}
+
+function startGame(){
+    document.getElementById("menu").style.display="none";
+    gameState = "playing";
+}
+
+function restart(){
+    init();
+    document.getElementById("gameOver").style.display="none";
+    document.getElementById("menu").style.display="block";
+}
+
+function createPipe(){
+    let top = Math.random()*(canvas.height-gap-100)+50;
+
+    pipes.push({
+        x:canvas.width,
+        width:60,
+        top:top,
+        bottom:top+gap,
+        passed:false
+    });
+
+    foods.push({
+        x:canvas.width+30,
+        y:top+gap/2,
+        size:40,
+        img:foodImgs[Math.floor(Math.random()*foodImgs.length)],
+        angle:0,
+        collected:false
+    });
+}
+
+function drawBG(){
+    let g = ctx.createRadialGradient(
+        canvas.width/2,canvas.height/2,50,
+        canvas.width/2,canvas.height/2,canvas.width
+    );
+    g.addColorStop(0,"#1a0005");
+    g.addColorStop(1,"#000");
+
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+
+function drawBird(){
+    ctx.save();
+    ctx.translate(bird.x, bird.y);
+    ctx.rotate(bird.velocity * 0.04);
+
+    ctx.shadowBlur = 25;
+    ctx.shadowColor = "#ff0040";
+
+    ctx.drawImage(girl,-40,-40,80,80);
+    ctx.restore();
+}
+
+function drawPipes(){
+    pipes.forEach(p=>{
+        ctx.fillStyle="#400010";
+        ctx.fillRect(p.x,0,p.width,p.top);
+
+        ctx.fillStyle="#800020";
+        ctx.fillRect(p.x,p.bottom,p.width,canvas.height);
+    });
+}
+
+function drawFoods(){
+    foods.forEach(f=>{
+        if(f.collected) return;
+
+        f.x -= speed;
+        f.angle += 0.05;
+
+        ctx.save();
+        ctx.translate(f.x,f.y);
+        ctx.rotate(f.angle);
+
+        ctx.shadowBlur=15;
+        ctx.shadowColor="#ffcc00";
+
+        ctx.drawImage(f.img,-20,-20,40,40);
+        ctx.restore();
+
+        let dx = bird.x - f.x;
+        let dy = bird.y - f.y;
+
+        if(Math.sqrt(dx*dx + dy*dy) < 30){
+            f.collected = true;
+            score += 2;
+            updateProgress();
+        }
+    });
+}
+
+function updateProgress(){
+
+    if(score > highScore){
+        highScore = score;
+    }
+
+    let newLevel = Math.floor(score / 5) + 1;
+
+    if(newLevel !== level){
+        level = newLevel;
+        speed += 0.4;
+        gap -= 10;
+        if(gap < 110) gap = 110;
+    }
+
+    // ✅ SEND DATA TO HUB
+    if(score >= 10 && !notified){
+        parent.postMessage({ game: "bird", score: score }, "*");
+        notified = true;
+    }
+
+    updateUI();
+}
+
+function update(){
+    if(gameState!=="playing") return;
+
+    bird.velocity += gravity;
+    bird.velocity *= 0.98;
+    bird.y += bird.velocity;
+
+    if(bird.y > canvas.height || bird.y < 0) endGame();
+
+    pipes.forEach(p=>{
+        p.x -= speed;
+
+        if(
+            bird.x+30 > p.x &&
+            bird.x-30 < p.x+p.width &&
+            (bird.y-30 < p.top || bird.y+30 > p.bottom)
+        ){
+            endGame();
+        }
+
+        if(!p.passed && p.x < bird.x){
+            p.passed = true;
+            score++;
+            updateProgress();
+        }
+    });
+
+    if(pipes.length===0 || pipes[pipes.length-1].x < canvas.width-300){
+        createPipe();
+    }
+}
+
+function draw(){
+    drawBG();
+    drawPipes();
+    drawFoods();
+    drawBird();
+}
+
+function loop(){
+    update();
+    draw();
+    requestAnimationFrame(loop);
+}
+
+function handleInput(){
+    if(gameState==="playing"){
+        bird.velocity = -9;
+    }
+}
+
+function updateUI(){
+    document.getElementById("score").innerText = "Score: " + score;
+    document.getElementById("highScore").innerText = "High Score: " + highScore;
+    document.getElementById("level").innerText = "Level: " + level;
+}
+
+function endGame(){
+    gameState="over";
+
+    let pulse = document.getElementById("pulse");
+    pulse.style.opacity = 1;
+    setTimeout(()=>pulse.style.opacity = 0, 200);
+
+    document.getElementById("gameOver").style.display="block";
+}
+
+window.addEventListener("click", handleInput);
+window.addEventListener("keydown", handleInput);
+
+init();
+loop();
+</script>
+
+</body>
+</html>

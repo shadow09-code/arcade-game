@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Photo Puzzle Game</title>
+
+<style>
+body {
+    background: radial-gradient(circle at center, #1a0004 0%, #0a0002 60%, #000000 100%);
+    color: #f5e6e8;
+    text-align: center;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Title */
+h1 {
+    margin-top: 20px;
+    color: #ff2e63;
+    text-shadow: 0 0 10px rgba(255, 0, 76, 0.4);
+}
+
+/* Puzzle Grid */
+#puzzle {
+    width: 300px;
+    height: 300px;
+    margin: 25px auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 3px;
+    border: 2px solid rgba(255, 0, 76, 0.2);
+    box-shadow: 0 0 20px rgba(255, 0, 76, 0.2);
+}
+
+/* Tiles */
+.tile {
+    width: 100%;
+    height: 100%;
+    background-image: url('gng.png');
+    background-size: 300px 300px;
+    cursor: pointer;
+    border: 1px solid rgba(255, 0, 76, 0.15);
+    transition: 0.2s;
+}
+
+.tile:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 10px rgba(255, 0, 76, 0.4);
+}
+
+.empty {
+    background: #000;
+    cursor: default;
+}
+
+/* Buttons */
+button {
+    padding: 10px 20px;
+    background: linear-gradient(45deg, #5a0015, #8b0026);
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    margin: 6px;
+    border-radius: 8px;
+    transition: 0.25s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(45deg, #8b0026, #ff004c);
+    box-shadow: 0 0 12px rgba(255, 0, 76, 0.6);
+}
+
+/* Next Button */
+#nextBtn {
+    display: none;
+    background: linear-gradient(45deg, #003b1f, #00c853);
+}
+
+/* Win Popup */
+#winMessage {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: rgba(20, 0, 5, 0.95);
+    padding: 35px;
+    border-radius: 18px;
+    font-size: 26px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 0, 76, 0.3);
+    box-shadow: 0 0 25px rgba(255, 0, 76, 0.5);
+    transition: 0.35s ease;
+    z-index: 10;
+}
+
+#winMessage.show {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* Confetti */
+.confetti {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    top: 0;
+    animation: fall 3s linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(100vh) rotate(720deg);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧩 Photo Puzzle</h1>
+
+<button onclick="shuffle()">Shuffle</button>
+<button id="nextBtn" onclick="nextLevel()">Next ➡️</button>
+<button onclick="goToHub()">🏠 Back to Hub</button>
+
+<div id="puzzle"></div>
+
+<div id="winMessage">🎉 You Solved It! 🎉</div>
+
+<script>
+const puzzle = document.getElementById("puzzle");
+const nextBtn = document.getElementById("nextBtn");
+
+let tiles = [];
+let gameWon = false;
+
+function createTiles() {
+    puzzle.innerHTML = "";
+    tiles = [];
+
+    for (let i = 0; i < 9; i++) {
+        let tile = document.createElement("div");
+        tile.classList.add("tile");
+
+        if (i === 8) {
+            tile.classList.add("empty");
+            tile.dataset.correct = 8;
+        } else {
+            let x = (i % 3) * 100;
+            let y = Math.floor(i / 3) * 100;
+            tile.style.backgroundPosition = `-${x}px -${y}px`;
+            tile.dataset.correct = i;
+        }
+
+        tile.addEventListener("click", () => moveTile(tile));
+        tiles.push(tile);
+        puzzle.appendChild(tile);
+    }
+}
+
+function shuffle() {
+    gameWon = false;
+    nextBtn.style.display = "none";
+    document.getElementById("winMessage").classList.remove("show");
+
+    for (let i = tiles.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+    }
+    render();
+}
+
+function render() {
+    puzzle.innerHTML = "";
+    tiles.forEach(tile => puzzle.appendChild(tile));
+}
+
+function moveTile(tile) {
+    if (gameWon) return;
+
+    let index = tiles.indexOf(tile);
+    let emptyIndex = tiles.findIndex(t => t.classList.contains("empty"));
+
+    let validMoves = [
+        emptyIndex - 1,
+        emptyIndex + 1,
+        emptyIndex - 3,
+        emptyIndex + 3
+    ];
+
+    if (validMoves.includes(index)) {
+        [tiles[index], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[index]];
+        render();
+        checkWin();
+    }
+}
+
+function checkWin() {
+    for (let i = 0; i < tiles.length; i++) {
+        if (parseInt(tiles[i].dataset.correct) !== i) return;
+    }
+    gameWon = true;
+    showWin();
+}
+
+function showWin() {
+    document.getElementById("winMessage").classList.add("show");
+    nextBtn.style.display = "inline-block";
+
+    for (let i = 0; i < 100; i++) {
+        let confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+
+        confetti.style.left = Math.random() * 100 + "vw";
+        confetti.style.background = `hsl(${Math.random()*360},100%,50%)`;
+
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 3000);
+    }
+}
+
+function nextLevel() {
+    shuffle();
+}
+
+function goToHub() {
+    window.location.href = "hub.html";
+}
+
+createTiles();
+shuffle();
+</script>
+
+</body>
+</html>

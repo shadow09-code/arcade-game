@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Duck Duck Goose</title>
+
+<style>
+body {
+    margin: 0;
+    background: radial-gradient(circle, #1a0000, #000);
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    overflow: hidden;
+}
+
+h1 {
+    margin: 10px;
+    color: #ff3c3c;
+}
+
+#score {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+#game {
+    display: grid;
+    grid-template-columns: repeat(3, 120px);
+    grid-gap: 20px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.hole {
+    width: 120px;
+    height: 120px;
+    background: #111;
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 15px red;
+}
+
+.character {
+    position: absolute;
+    bottom: -120px;
+    width: 100%;
+    height: 100%;
+    font-size: 60px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: 0.2s;
+    cursor: pointer;
+}
+
+.up {
+    bottom: 0;
+}
+
+.duck {
+    color: #00ffcc;
+}
+
+.goose {
+    color: #ff4444;
+}
+
+#gameOver {
+    position: absolute;
+    top: 40%;
+    width: 100%;
+    font-size: 40px;
+    display: none;
+    color: red;
+}
+
+#restartBtn {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    padding: 10px 20px;
+    font-size: 14px;
+    letter-spacing: 2px;
+    background: transparent;
+    color: #ff4d6d;
+    border: 2px solid #ff4d6d;
+    border-radius: 20px;
+    cursor: pointer;
+    text-shadow: 0 0 10px #ff4d6d;
+    box-shadow: 0 0 10px #ff4d6d, inset 0 0 5px rgba(255,77,109,0.3);
+}
+</style>
+</head>
+
+<body>
+
+<h1>🦆 Duck Duck GOOSE 🦢</h1>
+<div id="score">Score: 0</div>
+<div id="game"></div>
+<div id="gameOver">GAME OVER 💀</div>
+
+<script>
+const game = document.getElementById("game");
+const scoreDisplay = document.getElementById("score");
+const gameOverText = document.getElementById("gameOver");
+
+let score = 0;
+let gameRunning = true;
+let completed = false;
+
+// 🎬 TRANSITION SCREEN
+const transition = document.createElement("div");
+transition.style.position = "fixed";
+transition.style.top = "0";
+transition.style.left = "0";
+transition.style.width = "100%";
+transition.style.height = "100%";
+transition.style.background = "black";
+transition.style.color = "#ff4d6d";
+transition.style.display = "flex";
+transition.style.justifyContent = "center";
+transition.style.alignItems = "center";
+transition.style.fontSize = "40px";
+transition.style.opacity = "0";
+transition.style.pointerEvents = "none";
+transition.style.transition = "opacity 0.6s ease";
+transition.innerHTML = "LEVEL COMPLETE 🌍";
+
+document.body.appendChild(transition);
+
+// 🕳 CREATE HOLES
+for (let i = 0; i < 9; i++) {
+    const hole = document.createElement("div");
+    hole.classList.add("hole");
+
+    const character = document.createElement("div");
+    character.classList.add("character");
+
+    hole.appendChild(character);
+    game.appendChild(hole);
+}
+
+// 🎲 RANDOM HOLE
+function randomHole() {
+    const holes = document.querySelectorAll(".hole");
+    return holes[Math.floor(Math.random() * holes.length)];
+}
+
+// 🎯 GAME LOOP
+function popUp() {
+    if (!gameRunning) return;
+
+    const hole = randomHole();
+    const character = hole.querySelector(".character");
+
+    const isGoose = Math.random() < 0.2;
+
+    character.className = "character up " + (isGoose ? "goose" : "duck");
+    character.textContent = isGoose ? "🦢" : "🦆";
+
+    character.onclick = () => {
+        if (!gameRunning || completed) return;
+
+        if (isGoose) {
+            gameOver();
+        } else {
+            score++;
+            scoreDisplay.textContent = "Score: " + score;
+
+            // 🏁 LEVEL COMPLETE
+            if (score >= 20 && !completed) {
+                completed = true;
+                gameRunning = false;
+
+                // 🎬 SHOW TRANSITION
+                transition.style.opacity = "1";
+                document.body.style.pointerEvents = "none";
+
+                // 🔥 FORCE FULL PAGE REDIRECT
+                setTimeout(() => {
+                    window.top.location.href = "edit.html";
+                }, 1200);
+            }
+
+            character.classList.remove("up");
+        }
+    };
+
+    setTimeout(() => {
+        character.classList.remove("up");
+    }, 800);
+
+    setTimeout(popUp, 600);
+}
+
+// 💀 GAME OVER
+function gameOver() {
+    gameRunning = false;
+    gameOverText.style.display = "block";
+}
+
+// ▶ START GAME
+popUp();
+
+function restartGame() {
+    location.reload();
+}
+</script>
+
+<button id="restartBtn" onclick="restartGame()">RESTART</button>
+
+</body>
+</html>

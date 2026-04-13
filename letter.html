@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farewell Letter - Dark Maroon Theme</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Georgia', serif;
+    background: linear-gradient(135deg, #1a0a0f, #4b0d23);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    flex-direction: column;
+    color: #f2e9e4;
+    overflow: hidden;
+}
+
+h1 {
+    font-family: 'Brush Script MT', cursive;
+    font-size: 3rem;
+    color: #b02e44;
+    margin-bottom: 20px;
+    text-align: center;
+    text-shadow: 1px 1px 6px #000;
+}
+
+.buttons {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.buttons button {
+    background: #6b0f1a;
+    color: #f2e9e4;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+.buttons button:hover {
+    transform: scale(1.1);
+    background: #9b1f33;
+}
+
+.letter-box {
+    background: #2a1118;
+    padding: 30px 40px;
+    max-width: 700px;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.7);
+    text-align: center;
+    line-height: 1.7;
+    min-height: 180px;
+    font-size: 1.1rem;
+    overflow-y: auto;
+    max-height: 55vh;
+    position: relative;
+}
+
+.highlight {
+    color: #e58e99;
+    font-weight: bold;
+}
+
+.signature {
+    margin-top: 30px;
+    font-family: 'Brush Script MT', cursive;
+    font-size: 1.4rem;
+    color: #b02e44;
+}
+
+.confetti {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    top: 0;
+    pointer-events: none;
+    opacity: 0.8;
+    border-radius: 50%;
+    animation: fall 2s linear forwards;
+}
+
+@keyframes fall {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(300px) rotate(360deg); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Farewell, My Bestie 💖</h1>
+
+<div class="buttons">
+    <button onclick="showMessage('missing')">Missing You 😢</button>
+    <button onclick="showMessage('goodtimes')">Good Times 🥰</button>
+    <button onclick="showMessage('newchapter')">New Chapter 🌟</button>
+    <button onclick="showMessage('enjoylife')">Enjoy Life 💕</button>
+    <button onclick="showMessage('full')">Full Letter ✨</button>
+</div>
+
+<div class="letter-box" id="letterBox">
+Click a button above to read your farewell letter 💌
+</div>
+
+<script>
+const messages = {
+
+missing: `
+<p><span class='highlight'>Missing you</span> —</p>
+<p>I already feel the quiet you left behind,
+like laughter still echoing in empty spaces.</p>
+
+<p>You weren’t just someone I spent time with—
+you were a part of my everyday,
+the kind of friend who turned ordinary moments into memories I’ll hold onto forever.</p>
+
+<p>All our laughs, the chaos, the random talks, the secrets—
+they’ve settled deep in my heart,
+not as things that will fade,
+but as pieces of a friendship that changed me in the best way.</p>
+
+<p>But I know this—
+no matter where life takes us,
+no matter how much time passes—
+what we have won’t disappear.</p>
+
+<p>Because some friendships don’t just exist in moments…
+they live on, quietly, in who we become. 💫</p>
+`,
+
+goodtimes: `
+<p><span class='highlight'>Good times</span> —</p>
+
+<p>Do you remember all our chaos—
+the kind that turned into stories we’ll probably tell forever?</p>
+
+<p>The late-night talks that somehow made time disappear,
+the laughter that refused to end,
+the moments that felt small then,
+but now feel like some of the best parts of my life.</p>
+
+<p>It’s funny how I didn’t realize it in the moment—
+that these were the days I’d look back on and miss the most.</p>
+
+<p>And the truth is,
+it wasn’t just the adventures or the memories…
+it was you.</p>
+
+<p>You made everything brighter, louder, more alive—
+and somehow, without even trying,
+you turned ordinary time into something unforgettable. 💫</p>
+`,
+
+newchapter: `
+<p><span class='highlight'>New chapter</span> —</p>
+
+<p>A new chapter is unfolding before you—
+quietly, like a sunrise you don’t fully see yet,
+but can feel in the way everything begins to change.</p>
+
+<p>I know you’ll rise into it,
+not just with strength, but with the kind of light that’s always been yours—
+the kind that doesn’t try to shine,
+yet somehow brightens everything around it.</p>
+
+<p>There will be challenges,
+moments that test you, shape you,
+and remind you how much you’re capable of becoming.</p>
+
+<p>So go forward without fear—
+follow what sets your heart alive,
+trust the path even when it feels uncertain,
+and let your dreams carry you further than you ever imagined.</p>
+
+<p>Because this isn’t just a new beginning—
+it’s you becoming everything you were always meant to be. 🌟</p>
+`,
+
+enjoylife: `
+<p><span class='highlight'>Enjoy life</span> —</p>
+
+<p>Life moves faster than we ever expect—
+moments slipping quietly into memories before we even notice.</p>
+
+<p>So don’t hold back on joy.
+Let yourself laugh a little louder,
+stay a little longer in the moments that feel right,
+and turn the ordinary into something worth remembering.</p>
+
+<p>Fill your days with things that make your heart feel light—
+with memories that linger,
+with smiles that come without effort,
+with happiness that feels truly yours.</p>
+
+<p>Because in the end,
+it’s not the time we’re given that matters most…
+it’s how deeply we choose to live it. 💕</p>
+`,
+
+full: `
+<p><span class='highlight'>Dear Anna,</span></p>
+
+<p>I don’t really know where to begin— You’ve been such a constant in my life that the thought of things changing still doesn’t feel real.</p>
+
+<p>I know I’m going to miss you. Not just the big moments, but the quiet ones too. The random conversations that meant nothing and everything at the same time, the laughter that only we understood, the comfort of just being ourselves without trying. Those are the moments that stay… the ones that quietly become a part of who we are.</p>
+
+<p>You were never just a friend to me—you were someone I could count on without hesitation, someone who understood me in ways that didn’t need explaining. And that kind of connection is rare. I don’t think I’ll ever stop being grateful for that—for every memory, every inside joke, every time you were there when it mattered most.</p>
+
+<p>And now, you’re stepping into something new. A whole new chapter waiting for you—full of unknowns, challenges, and moments that will shape you in ways you can’t see yet. It’s hard to say goodbye (so I'll say until next time), but at the same time, I know this is exactly where you’re meant to be. You deserve everything that’s coming—every bit of happiness, every success, every unforgettable experience.</p>
+
+<p>So go forward with everything you have. Live fully, explore fearlessly, grow into all the things you’re meant to become—and make memories that feel just as special as the ones we shared.</p>
+
+<p>And no matter where life takes you, or how much time passes, just remember this—distance doesn’t undo what you’ve built. You’ll always have a place here. You’ll always be someone I care about, someone I’ll be rooting for, no matter what.</p>
+
+<p>Take care of yourself. Keep that smile that made everything feel lighter. And don’t forget to truly live every moment you’re given.</p>
+
+<div class='signature'>
+With everything,<br>
+Daiwik
+</div>
+`
+};
+
+// TYPEWRITER FUNCTION (HTML SAFE)
+function typeWriter(html, element, speed = 20) {
+    element.innerHTML = "";
+    let i = 0;
+    let isTag = false;
+    let text = "";
+
+    function type() {
+        if (i < html.length) {
+            let char = html[i];
+
+            if (char === "<") isTag = true;
+            if (char === ">") isTag = false;
+
+            text += char;
+            element.innerHTML = text;
+
+            i++;
+
+            setTimeout(type, isTag ? 0 : speed);
+        } else {
+            triggerConfetti();
+        }
+    }
+
+    type();
+}
+
+function showMessage(type) {
+    const letterBox = document.getElementById('letterBox');
+    typeWriter(messages[type], letterBox);
+}
+
+function triggerConfetti() {
+    const box = document.getElementById('letterBox');
+    for (let i = 0; i < 20; i++) {
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti');
+        confetti.style.left = Math.random() * box.offsetWidth + 'px';
+        confetti.style.background = `hsl(${Math.random() * 360}, 70%, 60%)`;
+        confetti.style.animationDuration = (1 + Math.random() * 1.5) + 's';
+        box.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 2000);
+    }
+}
+</script>
+
+</body>
+</html>

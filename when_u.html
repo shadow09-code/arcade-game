@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mood Board</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at center, #1a0004 0%, #0a0002 60%, #000000 100%);
+    color: #f5e6e8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+h1 {
+    margin-bottom: 40px;
+    color: #b3003c;
+    text-align: center;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(179, 0, 60, 0.6);
+}
+
+.sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+    width: 85%;
+    max-width: 850px;
+}
+
+.section {
+    padding: 30px;
+    border-radius: 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 20px;
+    font-weight: bold;
+    color: #fff;
+    position: relative;
+}
+
+.section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    opacity: 0;
+    transition: 0.4s;
+    z-index: -1;
+}
+
+.section:hover::before {
+    opacity: 1;
+    filter: blur(20px);
+}
+
+.sad { background: #2b0008; }
+.sad::before { background: #ff4d6d; }
+
+.happy { background: #800020; }
+.happy::before { background: #ff80ab; }
+
+.bored { background: #33000a; }
+.bored::before { background: #ff5c8a; }
+
+.missing { background: #990033; }
+.missing::before { background: #ff99aa; }
+
+.excited { background: #b3003c; }
+.excited::before { background: #ff3366; }
+
+.relaxed { background: #4d0013; }
+.relaxed::before { background: #ffb3c6; }
+
+.section:hover {
+    transform: scale(1.08);
+}
+
+#messageBox {
+    margin-top: 40px;
+    background: #111;
+    padding: 25px;
+    border-radius: 15px;
+    display: none;
+    max-width: 700px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    font-size: 16px;
+}
+
+.cursor {
+    display: inline-block;
+    width: 8px;
+    background: #fff;
+    margin-left: 3px;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+.nav-btn {
+    position: fixed;
+    bottom: 20px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.next { right: 20px; background: #b3003c; }
+.hub { left: 20px; background: #333; }
+</style>
+</head>
+
+<body>
+
+<h1>When you feel...</h1>
+
+<div class="sections">
+    <div class="section sad" onclick="showMessage('Sad', messages.sad)">😢 Sad</div>
+    <div class="section happy" onclick="showMessage('Happy', messages.happy)">😊 Happy</div>
+    <div class="section bored" onclick="showMessage('Bored', messages.bored)">😐 Bored</div>
+    <div class="section missing" onclick="showMessage('Missing', messages.missing)">🇮🇳 Missing</div>
+    <div class="section excited" onclick="showMessage('Excited', messages.excited)">🤩 Excited</div>
+    <div class="section relaxed" onclick="showMessage('Relaxed', messages.relaxed)">😌 Relaxed</div>
+</div>
+
+<div id="messageBox"></div>
+
+<div class="nav-btn next" onclick="goNext()">Next ➡</div>
+<div class="nav-btn hub" onclick="goHub()">🏠 Hub</div>
+
+<script>
+const messages = {
+sad: `It’s okay… 🌧️
+Some goodbyes aren’t meant to feel easy.
+
+Sometimes the silence hits a little harder,
+and the memories come back a little softer—
+like echoes of something you wish you could hold onto just a bit longer.
+
+But it’s okay to feel this way.
+It just means it mattered.
+It means it was real.
+
+Not everything beautiful is meant to stay forever,
+but that doesn’t make it any less meaningful.
+Some people become a part of us in ways that distance can’t undo.
+
+So if it feels heavy right now,
+let it.
+
+Because even in the sadness,
+there’s something gentle—
+a reminder that what you had
+was truly special. 💫`,
+
+happy: `Keep smiling 😄
+Not just for the world,
+but for yourself—
+for all the little things that still make your heart feel light.
+
+Let your happiness be loud,
+your laughter unfiltered,
+and your joy something you never hold back.
+
+Because your smile has a way of making everything brighter—
+even on days that don’t try to be.
+
+So keep it with you, always. 💫`,
+
+bored: `Try something new 💤
+Not because you have to,
+but because there’s a whole world of moments
+waiting to surprise you.
+
+Step a little outside the usual,
+break the pattern just enough
+to feel something different—
+even if it’s small.
+
+Sometimes all it takes
+is one new thing
+to turn an ordinary day
+into something worth remembering. 💫`,
+
+missing: `Thinking of home ❤️
+in the quiet moments
+when everything slows down
+and your heart drifts back
+to the place it feels most known.
+
+Home isn’t just a place—
+it’s the laughter,
+the voices,
+the memories that still live softly inside you.
+
+Even when you’re far away,
+it finds its way back to you—
+in thoughts, in feelings,
+in the warmth you carry without realizing.
+
+And somehow,
+no matter the distance,
+a part of you
+is always there. 💫`,
+
+excited: `Enjoy it 🎉
+the rush, the spark,
+the way your heart feels a little lighter, a little faster.
+
+Hold onto this moment—
+not too tightly,
+just enough to truly feel it.
+
+Let yourself be fully in it,
+laugh louder, smile wider,
+and don’t overthink what’s already beautiful.
+
+Because some moments come
+just to be lived, not analyzed—
+and this is one of them. 💫`,
+
+relaxed: `Stay calm 🌿
+like a quiet breath
+that slows everything down
+without asking for attention.
+
+Let the world move around you
+while you remain still,
+grounded in the softness of the moment.
+
+There’s no rush here—
+no need to chase or prove anything.
+Just exist, gently,
+and let peace find its way to you.
+
+Because sometimes,
+the calm you give yourself
+is the strongest thing you can hold onto. 💫`
+};
+
+let typingSpeed = 20;
+let pauseTime = 600;
+
+function typeWriter(text, element) {
+    let i = 0;
+    element.innerHTML = "";
+
+    function type() {
+        if (i < text.length) {
+
+            if (text[i] === "\n" && text[i+1] === "\n") {
+                element.innerHTML += "<br><br>";
+                i += 2;
+                setTimeout(type, pauseTime);
+                return;
+            }
+
+            element.innerHTML += text[i];
+            i++;
+            setTimeout(type, typingSpeed);
+        } else {
+            element.innerHTML += '<span class="cursor"></span>';
+        }
+    }
+
+    type();
+}
+
+function showMessage(m, msg){
+    let box = document.getElementById("messageBox");
+    box.style.display = "block";
+    box.innerHTML = "<b>"+m+":</b><br><br>";
+    typeWriter(msg, box);
+}
+
+/* ✅ UPDATED */
+function goNext(){
+    window.location.href = "puzzle.html";
+}
+
+function goHub(){
+    window.location.href = "hub.html";
+}
+</script>
+
+</body>
+</html>

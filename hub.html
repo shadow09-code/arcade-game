@@ -1,0 +1,367 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARCADE HUB</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: #0a0a0a;
+    color: white;
+    font-family: 'Share Tech Mono', monospace;
+    overflow-x: hidden;
+    transition: opacity 0.6s ease;
+}
+
+/* PARTICLES */
+#particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    padding: 30px;
+}
+
+h1 {
+    font-family: 'Orbitron';
+    font-size: 40px;
+}
+
+h1 span { color: #800020; }
+
+/* PROGRESS BAR */
+.progress-container {
+    width: 80%;
+    height: 20px;
+    margin: 10px auto 30px;
+    background: #111;
+    border: 2px solid #800020;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 10px #800020;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff4d6d, #ff004c);
+    box-shadow: 0 0 20px #ff4d6d;
+    transition: width 0.5s ease;
+}
+
+.progress-bar.pulse {
+    animation: glow 0.6s ease;
+}
+
+@keyframes glow {
+    0% { box-shadow:0 0 10px #ff4d6d; }
+    50% { box-shadow:0 0 40px #ff004c; }
+    100% { box-shadow:0 0 20px #ff4d6d; }
+}
+
+/* GRID */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 20px;
+}
+
+@media (max-width: 768px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* CARD */
+.card {
+    background: #111;
+    border: 2px solid #800020;
+    border-radius: 10px;
+    overflow: hidden;
+    height: 400px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.card-header {
+    padding: 10px;
+    background: #1a1a1a;
+    text-align: center;
+    font-weight: bold;
+    color: #ff6f91;
+    position: relative;
+}
+
+/* FULLSCREEN BUTTON */
+.fullscreen-btn {
+    position: absolute;
+    right: 10px;
+    top: 5px;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.fullscreen-btn:hover {
+    color: #ff6f91;
+}
+
+.game-slot {
+    flex: 1;
+    position: relative;
+}
+
+iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* LOCK OVERLAY */
+.lock-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+
+    background: rgba(0,0,0,0.85);
+    color: #ff4d6d;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 22px;
+    text-align: center;
+    z-index: 10;
+}
+
+.lock-overlay span {
+    font-size: 14px;
+    color: #aaa;
+}
+
+/* NEXT BUTTON */
+#nextPageBtn {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    padding: 20px 60px;
+    font-size: 22px;
+    letter-spacing: 3px;
+    background: transparent;
+    color: #ff4d6d;
+    border: 2px solid #ff4d6d;
+    border-radius: 40px;
+    cursor: pointer;
+    text-shadow: 0 0 10px #ff4d6d;
+    box-shadow: 0 0 15px #ff4d6d;
+    transition: all 0.4s ease;
+    z-index: 999;
+}
+
+#nextPageBtn.show {
+    transform: translate(-50%, -50%) scale(1);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+
+<header>
+    <h1>ARCADE <span>HUB</span></h1>
+</header>
+
+<div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="grid">
+
+<div class="card" id="card1">
+<div class="card-header">VOID FLAPPY <button class="fullscreen-btn" onclick="goFull('card1')">⛶</button></div>
+<div class="game-slot"><iframe src="bird.html"></iframe></div>
+</div>
+
+<div class="card" id="card2">
+<div class="card-header">MAGIC TILES <button class="fullscreen-btn" onclick="goFull('card2')">⛶</button></div>
+<div class="game-slot"><iframe src="tiles.html"></iframe></div>
+</div>
+
+<div class="card" id="card3">
+<div class="card-header">SNAKE APPLE <button class="fullscreen-btn" onclick="goFull('card3')">⛶</button></div>
+<div class="game-slot"><iframe src="snake.html"></iframe></div>
+</div>
+
+<div class="card" id="card4">
+<div class="card-header">DUCK DUCK GOOSE <button class="fullscreen-btn" onclick="goFull('card4')">⛶</button></div>
+<div class="game-slot">
+    <iframe src="goose.html"></iframe>
+
+    <!-- LOCK -->
+    <div class="lock-overlay" id="gooseLock">
+        🔒 LOCKED <br>
+        <span>Reach 100%</span>
+    </div>
+</div>
+</div>
+
+</div>
+
+<button id="nextPageBtn" onclick="goNextPage()">NEXT PAGE</button>
+
+<script>
+
+/* FULLSCREEN */
+function goFull(id) {
+    const iframe = document.querySelector(`#${id} iframe`);
+    if (iframe.requestFullscreen) iframe.requestFullscreen();
+}
+
+/* PROGRESS SYSTEM */
+let progress = 0;
+
+let done = {
+    bird:false,
+    snake:false,
+    tiles:false
+};
+
+window.addEventListener("message", (e) => {
+
+    const d = e.data;
+
+    if(d.game==="bird" && d.score>=10 && !done.bird){
+        done.bird=true;
+        addProgress(34);
+    }
+
+    if(d.game==="snake" && d.score>=20 && !done.snake){
+        done.snake=true;
+        addProgress(33);
+    }
+
+    if(d.game==="tiles" && d.completed && !done.tiles){
+        done.tiles=true;
+        addProgress(33);
+    }
+
+});
+
+/* ADD PROGRESS */
+function addProgress(value){
+    progress += value;
+    progress = Math.min(100, Math.round(progress));
+
+    let bar = document.getElementById("progressBar");
+    bar.style.width = progress + "%";
+
+    bar.classList.remove("pulse");
+    void bar.offsetWidth;
+    bar.classList.add("pulse");
+
+    if(progress >= 100){
+        document.getElementById("nextPageBtn").classList.add("show");
+
+        let lock = document.getElementById("gooseLock");
+        if(lock) lock.style.display = "none";
+    }
+}
+
+/* NEXT PAGE */
+function goNextPage() {
+    document.body.style.opacity = "0";
+    setTimeout(() => {
+        window.location.href = "australia.html";
+    }, 600);
+}
+
+/* PARTICLES */
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+
+let particles = [];
+const symbols = ["✦","✧","✩","✪"];
+
+class Particle {
+    constructor(type) {
+        this.x = Math.random() * canvas.width;
+        this.y = type === "up" ? canvas.height : 0;
+        this.size = Math.random() * 15 + 8;
+        this.speed = Math.random() * 1 + 0.5;
+        this.symbol = symbols[Math.floor(Math.random() * symbols.length)];
+        this.type = type;
+    }
+
+    update() {
+        this.y += this.type === "up" ? -this.speed : this.speed;
+    }
+
+    draw() {
+        ctx.fillStyle = "#800020";
+        ctx.font = this.size + "px Orbitron";
+        ctx.fillText(this.symbol, this.x, this.y);
+    }
+}
+
+function initParticles() {
+    particles = [];
+    for (let i = 0; i < 30; i++) {
+        particles.push(new Particle("up"));
+        particles.push(new Particle("down"));
+    }
+}
+
+function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => {
+        p.update();
+        p.draw();
+
+        if (p.y < 0 || p.y > canvas.height) {
+            p.y = p.type === "up" ? canvas.height : 0;
+            p.x = Math.random() * canvas.width;
+        }
+    });
+
+    requestAnimationFrame(animateParticles);
+}
+
+initParticles();
+animateParticles();
+
+window.addEventListener("resize", () => {
+    resizeCanvas();
+    initParticles();
+});
+</script>
+
+</body>
+</html>
