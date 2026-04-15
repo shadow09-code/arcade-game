@@ -1,0 +1,15 @@
+{
+  "name": "arcade-game",
+  "version": "1.0.0",
+  "description": "Arcade game collection with Vercel Web Analytics",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Static site - no build required'"
+  },
+  "keywords": ["arcade", "games", "html"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
